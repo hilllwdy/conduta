@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FBI Official Report Editor — Investigative Conduct</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter para UI, Courier Prime e Libre Baskerville para documento oficial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome para ícones da interface -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --fbi-navy: #0f1e36;
+      --fbi-gold: #c59b27;
+      --paper-bg: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+
+    /* Tipografia do Documento Oficial */
+    .doc-font-serif {
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+    }
+
+    .doc-font-mono {
+      font-family: 'Courier Prime', 'Courier New', monospace;
+    }
+
+    /* Folha A4 na tela */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper-bg);
+      color: #111827;
+      padding: 18mm 20mm 20mm 20mm;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      position: relative;
+      box-sizing: border-box;
+      margin: 0 auto;
+    }
+
+    /* Marca d'água sutil institucional */
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-family: 'Courier Prime', monospace;
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: rgba(15, 30, 54, 0.045);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .doc-content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Edição direta na folha A4 */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 3px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    [contenteditable="true"]:hover {
+      background-color: rgba(197, 155, 39, 0.08);
+    }
+
+    [contenteditable="true"]:focus {
+      background-color: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Scrollbar customizada para o painel lateral */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Responsividade da folha A4 em telas menores */
+    @media screen and (max-width: 1180px) {
+      .a4-wrapper {
+        overflow-x: auto;
+        padding: 1rem;
+      }
+      .a4-sheet {
+        width: 210mm;
+        min-width: 210mm;
+      }
+    }
+
+    /* Regras estritas de Impressão / Exportação PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 16mm 16mm 16mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .a4-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: #ffffff !important;
+      }
+
+      [contenteditable="true"]:hover,
+      [contenteditable="true"]:focus {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .agent-block, .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-32deg);
+        color: rgba(15, 30, 54, 0.05) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior Institucional (Oculta na impressão) -->
+  <header class="no-print bg-slate-950 border-b border-slate-800 px-4 py-3 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-inner">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-wide text-white uppercase">FBI Official Report Studio</h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">CID / OPR</span>
+          </div>
+          <p class="text-xs text-slate-400">Editor de Relatório de Conduta Investigativa &amp; Exportação PDF A4</p>
+        </div>
+      </div>
+
+      <!-- Controles de Modo e Ações -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Alternador de Visualização Mobile/Desktop -->
+        <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+          <button id="btnViewSplit" onclick="setViewMode('split')" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-blue-600 text-white transition">
+            <i class="fa-solid fa-columns mr-1"></i> Dividido
+          </button>
+          <button id="btnViewEditor" onclick="setViewMode('editor')" class="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">
+            <i class="fa-solid fa-pen-to-square mr-1"></i> Editor
+          </button>
+          <button id="btnViewPreview" onclick="setViewMode('preview')" class="px-2.5 py-1.5 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">
+            <i class="fa-solid fa-file-lines mr-1"></i> Folha A4
+          </button>
+        </div>
+
+        <button onclick="copyPlainText()" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Copiar texto formatado">
+          <i class="fa-regular fa-copy"></i>
+          <span class="hidden md:inline">Copiar Texto</span>
+        </button>
+
+        <button onclick="openResetModal()" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-red-950/70 text-slate-200 hover:text-red-200 border border-slate-700 hover:border-red-800 transition flex items-center gap-1.5" title="Restaurar dados originais do relatório">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden md:inline">Resetar Padrão</span>
+        </button>
+
+        <button onclick="triggerPdfExport()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 transition flex items-center gap-2">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Exportar / Salvar PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Caixa de Mensagem (Substitui alert/confirm) -->
+  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-md bg-slate-900 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-start gap-3 transition-all">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-amber-400 mt-0.5"></i>
+    <div class="text-xs leading-relaxed" id="toastMessage"></div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-white ml-auto">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Modal de Confirmação para Reset -->
+  <div id="resetModal" class="no-print fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-amber-400 mb-3">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <h3 class="text-base font-bold text-white">Restaurar Relatório Original?</h3>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed mb-5">
+        Todas as edições feitas nos campos ou diretamente na folha A4 serão substituídas pelo texto original do caso <strong>Charles Whitmore (18/11/2026)</strong>. Deseja continuar?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancelar</button>
+        <button onclick="confirmReset()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Sim, Restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Instrução de Impressão PDF -->
+  <div id="printHelpModal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5 text-amber-400">
+          <i class="fa-solid fa-print text-lg"></i>
+          <h3 class="text-base font-bold text-white">Preparando Exportação PDF (Padrão A4)</h3>
+        </div>
+        <button onclick="closePrintModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed mb-5 bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+        <p>Na janela de impressão do navegador que será aberta em seguida, verifique estas configurações para um documento oficial impecável:</p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-200">
+          <li><strong>Destino / Impressora:</strong> Selecione <em>"Salvar como PDF"</em> (Save as PDF).</li>
+          <li><strong>Tamanho do papel:</strong> <em>A4</em>.</li>
+          <li><strong>Margens:</strong> <em>Padrão</em> ou <em>Nenhuma</em> (o layout já possui margens internas oficiais).</li>
+          <li><strong>Opções:</strong> Desmarque <em>"Cabeçalhos e rodapés"</em> do navegador e mantenha <em>"Gráficos de segundo plano"</em> ativado para preservar o selo e as tarjas do FBI.</li>
+        </ul>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closePrintModal()" class="px-4 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Fechar</button>
+        <button onclick="executeBrowserPrint()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-2">
+          <i class="fa-solid fa-file-pdf"></i> Abrir Janela de PDF Agora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área Principal: Painel Lateral de Edição + Folha A4 -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- PAINEL DE EDIÇÃO ESTRUTURADA (Oculto na impressão) -->
+    <aside id="editorPane" class="no-print w-full lg:w-[460px] xl:w-[500px] bg-slate-900 border-r border-slate-800 overflow-y-auto p-4 sm:p-5 space-y-5 lg:h-[calc(100vh-65px)]">
+      
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex items-start gap-3">
+        <i class="fa-solid fa-wand-magic-sparkles text-amber-400 mt-0.5"></i>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Edite os campos abaixo ou clique <strong>diretamente sobre qualquer texto na folha A4</strong> à direita. Todas as alterações são sincronizadas automaticamente.
+        </p>
+      </div>
+
+      <!-- Accordion 1: Cabeçalho Institucional & Metadados -->
+      <details open class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 bg-slate-800/60 cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-building-shield mr-2"></i>1. Cabeçalho Institucional &amp; Metadados</span>
+          <i class="fa-solid fa-chevron-down text-slate-400"></i>
+        </summary>
+        <div class="p-4 space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Órgão Superior</label>
+            <input type="text" data-bind="agencyTop" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Agência</label>
+            <input type="text" data-bind="agencyMain" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Divisão / Escritório de Campo</label>
+            <input type="text" data-bind="agencyDivision" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">File / Case Number</label>
+              <input type="text" data-bind="caseNumber" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-mono focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Classification</label>
+              <input type="text" data-bind="classification" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-mono focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Date of Report</label>
+              <input type="text" data-bind="dateOfReport" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Data do Fato</label>
+              <input type="text" data-bind="dateOfIncident" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Título do Documento</label>
+            <input type="text" data-bind="docTitle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-semibold focus:border-amber-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Processo / Ocorrência</label>
+            <input type="text" data-bind="occurrence" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Vítima</label>
+              <input type="text" data-bind="victim" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Unidade / Autoridade Revisora</label>
+              <input type="text" data-bind="reviewingUnit" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Período Abrangido pelos Registros</label>
+            <input type="text" data-bind="periodAnalyzed" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Local do Fato</label>
+            <textarea rows="2" data-bind="location" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Finalidade</label>
+            <textarea rows="3" data-bind="purpose" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 2: Seção I - Síntese Executiva -->
+      <details open class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 bg-slate-800/60 cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-file-contract mr-2"></i>2. Seção I — Síntese Executiva</span>
+          <i class="fa-solid fa-chevron-down text-slate-400"></i>
+        </summary>
+        <div class="p-4 space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Título da Seção I</label>
+            <input type="text" data-bind="sec1Title" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-semibold focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Parágrafo 1</label>
+            <textarea rows="4" data-bind="sec1Para1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 leading-relaxed focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Parágrafo 2</label>
+            <textarea rows="4" data-bind="sec1Para2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 leading-relaxed focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 3: Seção II - Conduta Individualizada dos Agentes (Monobloco) -->
+      <details open class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 bg-slate-800/60 cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-users-viewfinder mr-2"></i>3. Seção II — Agentes Avaliados</span>
+          <i class="fa-solid fa-chevron-down text-slate-400"></i>
+        </summary>
+        <div class="p-4 space-y-4 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Título da Seção II</label>
+            <input type="text" data-bind="sec2Title" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-semibold focus:border-amber-500 focus:outline-none" />
+          </div>
+
+          <div id="agentsEditorList" class="space-y-3"></div>
+
+          <button onclick="addAgentBlock()" class="w-full py-2.5 px-3 rounded-lg border border-dashed border-amber-500/50 text-amber-300 hover:bg-amber-500/10 font-medium transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Adicionar Novo Agente ao Relatório
+          </button>
+        </div>
+      </details>
+
+      <!-- Accordion 4: Seção IV - Conclusão -->
+      <details open class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 bg-slate-800/60 cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-gavel mr-2"></i>4. Seção IV — Conclusão</span>
+          <i class="fa-solid fa-chevron-down text-slate-400"></i>
+        </summary>
+        <div class="p-4 space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Título da Conclusão (ex.: IV. CONCLUSÃO ou III. CONCLUSÃO)</label>
+            <input type="text" data-bind="sec4Title" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-semibold focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Conclusão — Parágrafo 1</label>
+            <textarea rows="4" data-bind="sec4Para1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 leading-relaxed focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Conclusão — Parágrafo 2</label>
+            <textarea rows="4" data-bind="sec4Para2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 leading-relaxed focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 5: Assinatura, Carimbo & Rodapé Institucional -->
+      <details class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
+        <summary class="px-4 py-3 bg-slate-800/60 cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between select-none">
+          <span><i class="fa-solid fa-stamp mr-2"></i>5. Assinatura, Carimbo &amp; Rodapé</span>
+          <i class="fa-solid fa-chevron-down text-slate-400"></i>
+        </summary>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Agente / Oficial Signatário</label>
+              <input type="text" data-bind="signatoryName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-medium">Cargo / Credencial</label>
+              <input type="text" data-bind="signatoryRole" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Texto do Carimbo Oficial</label>
+            <input type="text" data-bind="stampText" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-mono focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Aviso de Confidencialidade (Rodapé)</label>
+            <input type="text" data-bind="footerClassification" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-mono focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-medium">Nota Legal de Rodapé</label>
+            <textarea rows="2" data-bind="footerDisclaimer" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </details>
+
+    </aside>
+
+    <!-- ÁREA DE PRÉ-VISUALIZAÇÃO DO DOCUMENTO A4 (Imprimível) -->
+    <section id="previewPane" class="print-container flex-1 bg-slate-800/70 overflow-y-auto p-4 sm:p-8 lg:h-[calc(100vh-65px)]">
+      <div class="a4-wrapper">
+        <article id="officialDocument" class="a4-sheet">
+          
+          <!-- Marca d'água -->
+          <div class="watermark">
+            FEDERAL BUREAU OF INVESTIGATION<br />
+            LAW ENFORCEMENT SENSITIVE
+          </div>
+
+          <div class="doc-content-layer">
+            
+            <!-- Faixa Superior de Classificação -->
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-1.5 mb-4 text-[10px] doc-font-mono font-bold tracking-widest uppercase text-slate-900">
+              <span contenteditable="true" data-preview="classification">LAW ENFORCEMENT SENSITIVE // FOR OFFICIAL USE ONLY</span>
+              <span contenteditable="true" data-preview="caseNumber">FILE NO. 266A-MM-111826</span>
+            </div>
+
+            <!-- Cabeçalho Institucional com Emblema SVG Vetorial -->
+            <header class="flex items-center gap-4 border-b-[3px] border-double border-slate-900 pb-4 mb-5">
+              <!-- Selo SVG Estilizado DOJ / FBI -->
+              <div class="shrink-0">
+                <svg width="74" height="74" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Selo Institucional FBI">
+                  <defs>
+                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#d4af37"/>
+                      <stop offset="50%" stop-color="#f3d678"/>
+                      <stop offset="100%" stop-color="#9e7b1c"/>
+                    </linearGradient>
+                    <radialGradient id="navyGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#1b3564"/>
+                      <stop offset="100%" stop-color="#0b172e"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- Anel externo dourado -->
+                  <circle cx="60" cy="60" r="57" fill="url(#goldGrad)" stroke="#0b172e" stroke-width="2"/>
+                  <circle cx="60" cy="60" r="52" fill="url(#navyGrad)" stroke="#f3d678" stroke-width="1"/>
+                  <circle cx="60" cy="60" r="39" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="2,1.5"/>
+                  
+                  <!-- Texto circular superior e inferior -->
+                  <text x="60" y="16.5" text-anchor="middle" fill="#f3d678" font-family="serif" font-size="6.4" font-weight="bold" letter-spacing="1.2">DEPARTMENT OF JUSTICE</text>
+                  <text x="60" y="108" text-anchor="middle" fill="#f3d678" font-family="serif" font-size="6.2" font-weight="bold" letter-spacing="0.9">FIDELITY • BRAVERY • INTEGRITY</text>
+                  
+                  <!-- Escudo central -->
+                  <path d="M40 34 H80 V58 C80 74 60 85 60 85 C60 85 40 74 40 58 Z" fill="#0f2347" stroke="url(#goldGrad)" stroke-width="2.2"/>
+                  <!-- Faixas verticais do escudo -->
+                  <line x1="48" y1="48" x2="48" y2="71" stroke="#d4af37" stroke-width="1.5"/>
+                  <line x1="54" y1="48" x2="54" y2="76" stroke="#d4af37" stroke-width="1.5"/>
+                  <line x1="60" y1="48" x2="60" y2="80" stroke="#d4af37" stroke-width="1.5"/>
+                  <line x1="66" y1="48" x2="66" y2="76" stroke="#d4af37" stroke-width="1.5"/>
+                  <line x1="72" y1="48" x2="72" y2="71" stroke="#d4af37" stroke-width="1.5"/>
+                  <!-- Topo do escudo com balança estilizada e sigla FBI -->
+                  <rect x="41" y="35" width="38" height="13" fill="#162e59"/>
+                  <text x="60" y="45" text-anchor="middle" fill="#f3d678" font-family="serif" font-size="10.5" font-weight="bold" letter-spacing="1.5">FBI</text>
+                  <!-- Estrelas laterais -->
+                  <circle cx="24" cy="60" r="1.8" fill="#f3d678"/>
+                  <circle cx="96" cy="60" r="1.8" fill="#f3d678"/>
+                </svg>
+              </div>
+
+              <div class="flex-1 text-center sm:text-left">
+                <p contenteditable="true" data-preview="agencyTop" class="doc-font-serif text-[11px] font-bold tracking-[0.18em] text-slate-800 uppercase">
+                  U.S. DEPARTMENT OF JUSTICE
+                </p>
+                <h2 contenteditable="true" data-preview="agencyMain" class="doc-font-serif text-[18px] font-bold tracking-[0.06em] text-slate-950 uppercase leading-tight mt-0.5">
+                  FEDERAL BUREAU OF INVESTIGATION
+                </h2>
+                <p contenteditable="true" data-preview="agencyDivision" class="doc-font-mono text-[10.5px] font-bold text-slate-700 uppercase tracking-wider mt-1">
+                  OFFICE OF PROFESSIONAL RESPONSIBILITY &amp; CRIMINAL INVESTIGATIVE DIVISION (CID) — MIAMI FIELD OFFICE
+                </p>
+              </div>
+            </header>
+
+            <!-- Título Principal do Relatório -->
+            <div class="bg-slate-900 text-white px-3.5 py-2 mb-4 border border-slate-900">
+              <h1 contenteditable="true" data-preview="docTitle" class="doc-font-serif text-[12.5px] font-bold tracking-wider uppercase text-center leading-snug">
+                RELATÓRIO DE CONDUTA POLICIAL E INVESTIGATIVA PARA INSTRUÇÃO DOS AUTOS
+              </h1>
+            </div>
+
+            <!-- Grade Oficial de Metadados do Caso -->
+            <section class="border border-slate-800 mb-5 text-[10.5px] leading-snug">
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Processo / Ocorrência:
+                </div>
+                <div contenteditable="true" data-preview="occurrence" class="col-span-8 px-2.5 py-1.5 doc-font-serif text-slate-900">
+                  Apuração de homicídio e subtração de dispositivo de armazenamento em estabelecimento bancário
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Vítima:
+                </div>
+                <div contenteditable="true" data-preview="victim" class="col-span-8 px-2.5 py-1.5 doc-font-serif font-bold text-slate-950">
+                  Charles Whitmore
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Local:
+                </div>
+                <div contenteditable="true" data-preview="location" class="col-span-8 px-2.5 py-1.5 doc-font-serif text-slate-900">
+                  Instituição bancária em Miami (grafada nos registros como Byscaine Bank / Biscayne Bank — observação: a cena introdutória do crime menciona "Banco Central de Miami")
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Data do Fato:
+                </div>
+                <div contenteditable="true" data-preview="dateOfIncident" class="col-span-3 px-2.5 py-1.5 doc-font-serif text-slate-900 border-r border-slate-800">
+                  18 de novembro de 2026
+                </div>
+                <div class="col-span-2 bg-slate-100 font-bold uppercase doc-font-mono px-2 py-1.5 border-r border-slate-800 text-slate-900">
+                  Data Rel.:
+                </div>
+                <div contenteditable="true" data-preview="dateOfReport" class="col-span-3 px-2.5 py-1.5 doc-font-serif text-slate-900">
+                  19 de novembro de 2026
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Período Analisado:
+                </div>
+                <div contenteditable="true" data-preview="periodAnalyzed" class="col-span-8 px-2.5 py-1.5 doc-font-serif text-slate-900">
+                  18 de novembro de 2026 a 19 de novembro de 2026
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 border-b border-slate-800">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Unidade Revisora:
+                </div>
+                <div contenteditable="true" data-preview="reviewingUnit" class="col-span-8 px-2.5 py-1.5 doc-font-serif text-slate-900">
+                  Office of Professional Responsibility (OPR) / Criminal Investigative Division (CID)
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12">
+                <div class="col-span-4 bg-slate-100 font-bold uppercase doc-font-mono px-2.5 py-1.5 border-r border-slate-800 text-slate-900">
+                  Finalidade:
+                </div>
+                <div contenteditable="true" data-preview="purpose" class="col-span-8 px-2.5 py-1.5 doc-font-serif text-slate-900 text-justify">
+                  Análise técnica da conduta funcional e procedimental dos agentes atuantes na investigação, para fins de verificação de regularidade, integridade probatória e observância às normas de polícia judiciária/investigativa nos autos.
+                </div>
+              </div>
+            </section>
+
+            <!-- SEÇÃO I: SÍNTESE EXECUTIVA -->
+            <section class="mb-5">
+              <h3 contenteditable="true" data-preview="sec1Title" class="doc-font-serif text-[12px] font-bold uppercase tracking-wide text-slate-950 border-b border-slate-800 pb-1 mb-2.5">
+                I. SÍNTESE EXECUTIVA DA ATUAÇÃO FUNCIONAL
+              </h3>
+              <div class="doc-font-serif text-[11px] leading-[1.62] text-slate-900 space-y-2.5 text-justify">
+                <p contenteditable="true" data-preview="sec1Para1" class="indent-6"></p>
+                <p contenteditable="true" data-preview="sec1Para2" class="indent-6"></p>
+              </div>
+            </section>
+
+            <!-- SEÇÃO II: ANÁLISE INDIVIDUALIZADA DA CONDUTA DOS AGENTES (MONOBLOCO) -->
+            <section class="mb-5">
+              <h3 contenteditable="true" data-preview="sec2Title" class="doc-font-serif text-[12px] font-bold uppercase tracking-wide text-slate-950 border-b border-slate-800 pb-1 mb-3">
+                II. ANÁLISE INDIVIDUALIZADA DA CONDUTA DOS AGENTES
+              </h3>
+              <div id="agentsPreviewContainer" class="space-y-3.5"></div>
+            </section>
+
+            <!-- SEÇÃO IV: CONCLUSÃO -->
+            <section class="mb-6 avoid-break">
+              <h3 contenteditable="true" data-preview="sec4Title" class="doc-font-serif text-[12px] font-bold uppercase tracking-wide text-slate-950 border-b border-slate-800 pb-1 mb-2.5">
+                IV. CONCLUSÃO
+              </h3>
+              <div class="doc-font-serif text-[11px] leading-[1.62] text-slate-900 space-y-2.5 text-justify">
+                <p contenteditable="true" data-preview="sec4Para1" class="indent-6"></p>
+                <p contenteditable="true" data-preview="sec4Para2" class="indent-6"></p>
+              </div>
+            </section>
+
+            <!-- Bloco de Autenticação, Carimbo e Assinatura Oficial -->
+            <section class="avoid-break mt-7 pt-4 border-t border-slate-400 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <!-- Carimbo Institucional -->
+              <div class="border-2 border-slate-900 px-3.5 py-2 text-center doc-font-mono uppercase transform -rotate-1">
+                <div class="text-[9px] font-bold tracking-widest text-slate-700">FEDERAL BUREAU OF INVESTIGATION</div>
+                <div contenteditable="true" data-preview="stampText" class="text-[11px] font-bold tracking-wider text-slate-950 my-0.5">
+                  OFFICIAL CASE RECORD • VERIFIED
+                </div>
+                <div class="text-[8.5px] text-slate-700">MIAMI FIELD OFFICE — CID / OPR</div>
+              </div>
+
+              <!-- Linha de Assinatura -->
+              <div class="w-full sm:w-72 text-center">
+                <div class="border-b border-slate-900 pb-1 mb-1 doc-font-serif italic text-[12px] text-slate-800">
+                  /s/ <span contenteditable="true" data-preview="signatoryName">Supervisory Special Agent — OPR/CID</span>
+                </div>
+                <div contenteditable="true" data-preview="signatoryRole" class="doc-font-mono text-[9.5px] font-bold uppercase tracking-wider text-slate-700">
+                  Criminal Investigative Division • Miami, FL
+                </div>
+              </div>
+            </section>
+
+            <!-- Rodapé Institucional -->
+            <footer class="mt-6 pt-2.5 border-t-2 border-slate-900 text-center">
+              <p contenteditable="true" data-preview="footerClassification" class="doc-font-mono text-[9.5px] font-bold tracking-widest uppercase text-slate-950">
+                UNCLASSIFIED // LAW ENFORCEMENT SENSITIVE
+              </p>
+              <p contenteditable="true" data-preview="footerDisclaimer" class="doc-font-serif text-[8.5px] text-slate-600 mt-1 leading-normal">
+                Este documento contém informações oficiais destinadas exclusivamente à instrução dos autos e ao uso interno das autoridades competentes. A reprodução ou divulgação não autorizada é vedada nos termos das normas federais aplicáveis.
+              </p>
+            </footer>
+
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Dados iniciais exatos fornecidos pelo usuário
+    const DEFAULT_REPORT_DATA = {
+      agencyTop: "U.S. DEPARTMENT OF JUSTICE",
+      agencyMain: "FEDERAL BUREAU OF INVESTIGATION",
+      agencyDivision: "OFFICE OF PROFESSIONAL RESPONSIBILITY & CRIMINAL INVESTIGATIVE DIVISION (CID) — MIAMI FIELD OFFICE",
+      caseNumber: "FILE NO. 266A-MM-111826",
+      classification: "LAW ENFORCEMENT SENSITIVE // FOR OFFICIAL USE ONLY",
+      dateOfReport: "19 de novembro de 2026",
+      dateOfIncident: "18 de novembro de 2026",
+      periodAnalyzed: "18 de novembro de 2026 a 19 de novembro de 2026",
+      docTitle: "RELATÓRIO DE CONDUTA POLICIAL E INVESTIGATIVA PARA INSTRUÇÃO DOS AUTOS",
+      occurrence: "Apuração de homicídio e subtração de dispositivo de armazenamento em estabelecimento bancário",
+      victim: "Charles Whitmore",
+      location: "Instituição bancária em Miami (grafada nos registros como Byscaine Bank / Biscayne Bank — observação: a cena introdutória do crime menciona \"Banco Central de Miami\")",
+      reviewingUnit: "Office of Professional Responsibility (OPR) / Criminal Investigative Division (CID)",
+      purpose: "Análise técnica da conduta funcional e procedimental dos agentes atuantes na investigação, para fins de verificação de regularidade, integridade probatória e observância às normas de polícia judiciária/investigativa nos autos.",
+      sec1Title: "I. SÍNTESE EXECUTIVA DA ATUAÇÃO FUNCIONAL",
+      sec1Para1: "A investigação da morte de Charles Whitmore foi conduzida por equipe composta pelos agentes Melissa, Zoldyck, Lykaios e Kaitos (atuante na área forense e médico-legal). Sob a ótica da regularidade processual e da cadeia probatória, o conjunto dos registros demonstra esforço relevante de preservação documental e pericial nas fases de coleta de imagens, realização de exames de corpo de delito/necropsia, cruzamento de depoimentos com registros audiovisuais e elaboração de relatórios estruturados.",
+      sec1Para2: "Todavia, para fins de controle interno e eventual arguição nos autos, identificam-se falhas procedimentais em pontos específicos — sobretudo quanto à liberação de pessoas e encerramento precoce da presença no local, à subestimação inicial da dinâmica delitiva, à impropriedade técnica na sugestão de medida cautelar de busca e apreensão sem base individualizada e a inconsistências documentais/cronológicas entre as peças e cenas (como divergência no prenome do autor entre o relato da ação criminosa e o laudo de identificação, além de variações de nomenclatura de local e unidade).",
+      sec2Title: "II. ANÁLISE INDIVIDUALIZADA DA CONDUTA DOS AGENTES",
+      agents: [
+        {
+          id: "agent-melissa",
+          name: "MELISSA",
+          roleTag: "AGENTE DE INVESTIGAÇÃO • ISOLAMENTO, OITIVAS & CONSOLIDAÇÃO",
+          text: "Na função de isolamento inicial, coordenação de diligências, colheita de depoimentos e consolidação dos registros, Melissa estabeleceu o perímetro do subsolo na bifurcação dos corredores de manutenção e áreas correlatas, alinhou os limites com a equipe forense e distribuiu as atribuições operacionais. Conduziu entrevistas individuais em sala reservada com os seguranças da vítima, o funcionário do controle de manutenção, integrantes da auditoria, o gerente do subsolo e os operadores de segurança, aplicando perguntas comuns para confronto de versões e focando em acessos, permissões e movimentação da vítima. Ao encerrar a atuação presencial no estabelecimento, liberou os presentes assumindo a continuidade da coleta externa por outro agente, sem registro formal de encerramento completo das verificações locais. Na sede, redigiu e atualizou os relatórios em seções temáticas, cruzou depoimentos com gravações e laudos, manteve separadas as informações inconclusivas ou pendentes de confirmação, registrou a subtração do dispositivo da pasta da vítima como eixo investigativo sem presumir seu conteúdo, incorporou a identificação do suspeito e elaborou comunicado institucional à imprensa restrito a fatos confirmados, mediante revisão e autorização prévia e sem exposição de dados sensíveis ou evidências."
+        },
+        {
+          id: "agent-zoldyck",
+          name: "ZOLDYCK",
+          roleTag: "AGENTE DE INVESTIGAÇÃO • CONTROLE DE ACESSOS & RASTREAMENTO",
+          text: "Na função de controle de pessoas, preservação de acessos e rastreamento externo e viário, Zoldyck conferiu equipamentos e viaturas antes do deslocamento, assumiu o controle de entrada e saída no subsolo, registrou a identificação e justificativas dos funcionários por setor, impediu o retorno precoce aos corredores e determinou a preservação sem alterações dos controles eletrônicos de acesso. Realizou diligências externas em estabelecimentos próximos para obter gravações da rota de evasão, acionou o monitoramento de tráfego urbano e organizou os arquivos por horário e localização, considerando diferenças de relógio entre câmeras, mantendo cópias de trabalho apartadas dos arquivos originais e evitando conclusões definitivas baseadas apenas em semelhança de roupas ou associações não comprovadas com veículos. Observou-se avaliação inicial do crime como amadorismo diante dos rastros em câmeras, além da sugestão de expedir mandado de busca e apreensão para assinatura judicial antes de haver destino final estabelecido ou alvo e local delimitados nos autos."
+        },
+        {
+          id: "agent-lykaios",
+          name: "LYKAIOS",
+          roleTag: "AGENTE OPERACIONAL • MONITORAMENTO INTERNO & CRUZAMENTO TÉCNICO",
+          text: "Na função de solicitação de registros, análise de monitoramento interno e cruzamento técnico de informações, Lykaios requisitou a preservação imediata das gravações das câmeras internas, plantas arquitetônicas, registros de entrada e saída e controles de acesso a áreas restritas referentes à data do fato. Analisou os registros da bifurcação e do acesso subterrâneo, identificando o suspeito de roupas sociais escuras e sobretudo preto agredindo a vítima com um martelo, retirando um objeto da pasta e deixando o local pelo subterrâneo, além de extrair quadros para identificação facial e formalizar pedido ao setor especializado de identificação e análise de imagens. Na sede, confrontou o laudo de necropsia, as gravações internas, as imagens externas e os depoimentos colhidos por outros agentes, respeitando a autoria das entrevistas realizadas por terceiros. Destaca-se como ponto de dissonância operacional a atuação em diligência investigativa e pericial em agência bancária acompanhada de aparato tático pesado, bem como referências a unidade diversa e veículo particular."
+        },
+        {
+          id: "agent-kaitos",
+          name: "KAITOS",
+          roleTag: "PERITO FORENSE & MÉDICO-LEGAL • EXAME DE LOCAL & NECROPSIA",
+          text: "Na função forense e médico-legal, Kaitos reuniu materiais de perícia e biossegurança, utilizou equipamento de proteção individual completo antes de acessar o cadáver, conferiu o perímetro e realizou documentação fotográfica em planos geral, intermediário e aproximado sem alterar a cena. Examinou o corpo e as vestimentas, coordenou a coleta de amostras e vestígios sob identificação individualizada e cadeia de custódia, localizou o martelo de manutenção com mancha avermelhada próximo à bifurcação, documentou-o na posição original antes da coleta e solicitou exames de sangue humano, perfil genético e impressões digitais, providenciando a remoção do cadáver em veículo adequado ao necrotério. Na necropsia, confirmou traumatismo cranioencefálico grave com hemorragia intracraniana aguda, constatou sangue humano compatível com o perfil genético da vítima no martelo e consignou a inconclusividade dos fragmentos papilares e a pendência de exames complementares, cabendo padronizar sua designação nos registros diante das variações de nome empregadas ao longo das cenas."
+        }
+      ],
+      sec4Title: "IV. CONCLUSÃO",
+      sec4Para1: "A conduta investigativa documentada até o momento apresenta base probatória relevante e coerente em sua fase analítica e pericial, notadamente na preservação de originais audiovisuais, na realização da necropsia e exames biológicos vinculando o martelo à dinâmica e às lesões da vítima, no cruzamento entre depoimentos e imagens e na cautela ao divulgar informações à imprensa.",
+      sec4Para2: "Para a regularidade plena da instrução nos autos, impõe-se: (i) saneamento e esclarecimento das divergências de qualificação/nomenclatura (especialmente entre Revan Varkov e Andrew Varkov, bem como a padronização da identificação de Kaitos nos atos periciais e a uniformização do local/horários); (ii) registro justificativo quanto à liberação de pessoas e encerramento da presença no local em 18/11; e (iii) observância estrita dos requisitos legais e indiciários antes de qualquer postulação de medida cautelar de busca e apreensão perante o juízo competente.",
+      signatoryName: "Supervisory Special Agent — OPR / CID",
+      signatoryRole: "Criminal Investigative Division • Miami Field Office",
+      stampText: "OFFICIAL CASE RECORD • VERIFIED",
+      footerClassification: "UNCLASSIFIED // LAW ENFORCEMENT SENSITIVE",
+      footerDisclaimer: "Este documento contém informações oficiais destinadas exclusivamente à instrução dos autos e ao uso interno das autoridades competentes. A reprodução ou divulgação não autorizada é vedada nos termos das normas federais aplicáveis."
+    };
+
+    const STORAGE_KEY = "fbi_investigative_report_v1";
+    let reportState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...structuredClone(DEFAULT_REPORT_DATA), ...parsed };
+        }
+      } catch (e) {
+        console.warn("Não foi possível carregar rascunho salvo:", e);
+      }
+      return structuredClone(DEFAULT_REPORT_DATA);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reportState));
+      } catch (e) {
+        console.warn("Erro ao salvar no localStorage:", e);
+      }
+    }
+
+    // Sincroniza campos simples (inputs/textareas <-> folha A4)
+    function bindSimpleFields() {
+      const inputs = document.querySelectorAll("[data-bind]");
+      const previews = document.querySelectorAll("[data-preview]");
+
+      inputs.forEach(input => {
+        const key = input.getAttribute("data-bind");
+        if (reportState[key] !== undefined) {
+          input.value = reportState[key];
+        }
+
+        input.addEventListener("input", () => {
+          reportState[key] = input.value;
+          saveState();
+          document.querySelectorAll(`[data-preview="${key}"]`).forEach(el => {
+            if (document.activeElement !== el) {
+              el.textContent = input.value;
+            }
+          });
+        });
+      });
+
+      previews.forEach(el => {
+        const key = el.getAttribute("data-preview");
+        if (reportState[key] !== undefined) {
+          el.textContent = reportState[key];
+        }
+
+        el.addEventListener("input", () => {
+          reportState[key] = el.textContent;
+          saveState();
+          document.querySelectorAll(`[data-bind="${key}"]`).forEach(inp => {
+            if (document.activeElement !== inp) {
+              inp.value = el.textContent;
+            }
+          });
+        });
+      });
+    }
+
+    // Renderiza a lista de agentes tanto no painel lateral quanto na folha A4
+    function renderAgents() {
+      const editorList = document.getElementById("agentsEditorList");
+      const previewContainer = document.getElementById("agentsPreviewContainer");
+      editorList.innerHTML = "";
+      previewContainer.innerHTML = "";
+
+      reportState.agents.forEach((agent, index) => {
+        // Card no painel lateral
+        const card = document.createElement("div");
+        card.className = "bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono font-bold text-amber-400">AGENTE #${index + 1}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="moveAgent(${index}, -1)" ${index === 0 ? "disabled" : ""} class="p-1 text-slate-400 hover:text-white disabled:opacity-30" title="Mover para cima">
+                <i class="fa-solid fa-arrow-up text-[11px]"></i>
+              </button>
+              <button type="button" onclick="moveAgent(${index}, 1)" ${index === reportState.agents.length - 1 ? "disabled" : ""} class="p-1 text-slate-400 hover:text-white disabled:opacity-30" title="Mover para baixo">
+                <i class="fa-solid fa-arrow-down text-[11px]"></i>
+              </button>
+              <button type="button" onclick="removeAgent(${index})" class="p-1 text-slate-400 hover:text-red-400 ml-1" title="Remover agente">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-0.5">Nome / Identificação</label>
+              <input type="text" value="${escapeHtmlAttr(agent.name)}" data-agent-idx="${index}" data-agent-field="name" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100 font-bold uppercase focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-0.5">Função / Especialidade</label>
+              <input type="text" value="${escapeHtmlAttr(agent.roleTag || "")}" data-agent-idx="${index}" data-agent-field="roleTag" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 font-mono text-[11px] focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-0.5">Resumo da Conduta (Monobloco)</label>
+            <textarea rows="6" data-agent-idx="${index}" data-agent-field="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100 leading-relaxed focus:border-amber-500 focus:outline-none">${escapeHtmlText(agent.text)}</textarea>
+          </div>
+        `;
+        editorList.appendChild(card);
+
+        // Bloco na folha A4
+        const block = document.createElement("div");
+        block.className = "agent-block border-l-[3px] border-slate-900 pl-3 py-0.5";
+        block.innerHTML = `
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+            <h4 contenteditable="true" data-preview-agent-idx="${index}" data-preview-agent-field="name" class="doc-font-serif text-[11.5px] font-bold uppercase tracking-wide text-slate-950">${escapeHtmlText(agent.name)}</h4>
+            <span contenteditable="true" data-preview-agent-idx="${index}" data-preview-agent-field="roleTag" class="doc-font-mono text-[9px] font-bold uppercase tracking-wider text-slate-600">${escapeHtmlText(agent.roleTag || "")}</span>
+          </div>
+          <p contenteditable="true" data-preview-agent-idx="${index}" data-preview-agent-field="text" class="doc-font-serif text-[11px] leading-[1.6] text-slate-900 text-justify">${escapeHtmlText(agent.text)}</p>
+        `;
+        previewContainer.appendChild(block);
+      });
+
+      // Listeners bidirecionais dos agentes
+      editorList.querySelectorAll("[data-agent-idx]").forEach(input => {
+        input.addEventListener("input", () => {
+          const idx = Number(input.getAttribute("data-agent-idx"));
+          const field = input.getAttribute("data-agent-field");
+          reportState.agents[idx][field] = input.value;
+          saveState();
+
+          const target = previewContainer.querySelector(`[data-preview-agent-idx="${idx}"][data-preview-agent-field="${field}"]`);
+          if (target && document.activeElement !== target) {
+            target.textContent = input.value;
+          }
+        });
+      });
+
+      previewContainer.querySelectorAll("[data-preview-agent-idx]").forEach(el => {
+        el.addEventListener("input", () => {
+          const idx = Number(el.getAttribute("data-preview-agent-idx"));
+          const field = el.getAttribute("data-preview-agent-field");
+          reportState.agents[idx][field] = el.textContent;
+          saveState();
+
+          const target = editorList.querySelector(`[data-agent-idx="${idx}"][data-agent-field="${field}"]`);
+          if (target && document.activeElement !== target) {
+            target.value = el.textContent;
+          }
+        });
+      });
+    }
+
+    function addAgentBlock() {
+      reportState.agents.push({
+        id: "agent-" + Date.now(),
+        name: "NOVO AGENTE",
+        roleTag: "AGENTE ESPECIAL • FUNÇÃO ATRIBUÍDA",
+        text: "Na função atribuída na ocorrência, o agente executou as diligências operacionais e procedimentais pertinentes ao caso, registrando os elementos apurados nos autos."
+      });
+      saveState();
+      renderAgents();
+      showToast("Novo bloco de agente adicionado ao relatório.", "success");
+    }
+
+    function removeAgent(index) {
+      if (reportState.agents.length <= 1) {
+        showToast("O relatório deve conter pelo menos um agente avaliado.", "warn");
+        return;
+      }
+      reportState.agents.splice(index, 1);
+      saveState();
+      renderAgents();
+      showToast("Bloco de agente removido.", "info");
+    }
+
+    function moveAgent(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= reportState.agents.length) return;
+      const temp = reportState.agents[index];
+      reportState.agents[index] = reportState.agents[targetIndex];
+      reportState.agents[targetIndex] = temp;
+      saveState();
+      renderAgents();
+    }
+
+    // Alternância de layout (Dividido / Apenas Editor / Apenas Folha A4)
+    function setViewMode(mode) {
+      const editorPane = document.getElementById("editorPane");
+      const previewPane = document.getElementById("previewPane");
+      const btnSplit = document.getElementById("btnViewSplit");
+      const btnEditor = document.getElementById("btnViewEditor");
+      const btnPreview = document.getElementById("btnViewPreview");
+
+      [btnSplit, btnEditor, btnPreview].forEach(btn => {
+        btn.classList.remove("bg-blue-600", "text-white");
+        btn.classList.add("text-slate-300");
+      });
+
+      if (mode === "split") {
+        editorPane.classList.remove("hidden", "lg:w-full", "max-w-4xl", "mx-auto");
+        editorPane.classList.add("lg:w-[460px]", "xl:w-[500px]");
+        previewPane.classList.remove("hidden");
+        btnSplit.classList.add("bg-blue-600", "text-white");
+        btnSplit.classList.remove("text-slate-300");
+      } else if (mode === "editor") {
+        editorPane.classList.remove("hidden", "lg:w-[460px]", "xl:w-[500px]");
+        editorPane.classList.add("lg:w-full", "max-w-4xl", "mx-auto");
+        previewPane.classList.add("hidden");
+        btnEditor.classList.add("bg-blue-600", "text-white");
+        btnEditor.classList.remove("text-slate-300");
+      } else if (mode === "preview") {
+        editorPane.classList.add("hidden");
+        previewPane.classList.remove("hidden");
+        btnPreview.classList.add("bg-blue-600", "text-white");
+        btnPreview.classList.remove("text-slate-300");
+      }
+    }
+
+    // Exportação para PDF via window.print() com instruções claras
+    function triggerPdfExport() {
+      document.getElementById("printHelpModal").classList.remove("hidden");
+    }
+
+    function closePrintModal() {
+      document.getElementById("printHelpModal").classList.add("hidden");
+    }
+
+    function executeBrowserPrint() {
+      closePrintModal();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // Copiar texto limpo do relatório usando execCommand('copy')
+    function copyPlainText() {
+      const lines = [
+        `${reportState.agencyTop} — ${reportState.agencyMain}`,
+        reportState.agencyDivision,
+        `${reportState.caseNumber} | ${reportState.classification}`,
+        "",
+        reportState.docTitle,
+        `Processo / Ocorrência: ${reportState.occurrence}`,
+        `Vítima: ${reportState.victim}`,
+        `Local: ${reportState.location}`,
+        `Data do fato: ${reportState.dateOfIncident}`,
+        `Período abrangido pelos registros analisados: ${reportState.periodAnalyzed}`,
+        `Finalidade: ${reportState.purpose}`,
+        "",
+        reportState.sec1Title,
+        reportState.sec1Para1,
+        "",
+        reportState.sec1Para2,
+        "",
+        reportState.sec2Title,
+        ...reportState.agents.map(a => `\n**${a.name}**\n${a.text}`),
+        "",
+        reportState.sec4Title,
+        reportState.sec4Para1,
+        "",
+        reportState.sec4Para2
+      ];
+
+      const textarea = document.createElement("textarea");
+      textarea.value = lines.join("\n");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Texto completo do relatório copiado para a área de transferência.", "success");
+      } catch (err) {
+        showToast("Não foi possível copiar automaticamente. Selecione o texto na folha A4.", "warn");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Reset para o texto original
+    function openResetModal() {
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.add("hidden");
+    }
+
+    function confirmReset() {
+      reportState = structuredClone(DEFAULT_REPORT_DATA);
+      saveState();
+      bindSimpleFields();
+      renderAgents();
+      closeResetModal();
+      showToast("Relatório restaurado para o conteúdo original do caso Charles Whitmore.", "info");
+    }
+
+    // Sistema de mensagens Toast
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMessage");
+
+      text.textContent = msg;
+      icon.className = type === "success"
+        ? "fa-solid fa-circle-check text-emerald-400 mt-0.5"
+        : type === "warn"
+        ? "fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"
+        : "fa-solid fa-circle-info text-blue-400 mt-0.5";
+
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4200);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    // Helpers de escape
+    function escapeHtmlAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeHtmlText(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Inicialização
+    window.addEventListener("DOMContentLoaded", () => {
+      bindSimpleFields();
+      renderAgents();
+    });
+  </script>
+</body>
+</html>
